@@ -306,8 +306,7 @@ public class UserService extends ServiceMother {
         for (Category c : user.getCategories()) {
             if (c.getName().equals(kategorien)) {
                 if (c.getSymbols().contains(symbolet)) {
-                    c.removeSymbol(symbolet);
-                    c.updateAllCCBs();
+                    c.removeSymbol(symbolet); // opdaterer selv boksene
                     break;
                 }
             }

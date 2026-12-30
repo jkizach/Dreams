@@ -265,8 +265,8 @@ class Tagfelt {
                 nogetNyt = true;
             }
         }
-        // Kun når der faktisk kom noget nyt: updateAllCCBs rydder afkrydsningerne, og et filter
-        // man har sat i Analyse skal ikke nulstilles hver gang en drøm gemmes.
+        // Kun når der faktisk kom noget nyt: tag-filtret i Analyse er den eneste boks for tags,
+        // og der er ingen grund til at fylde den forfra hver gang en drøm gemmes.
         if (nogetNyt) {
             kategori.updateAllCCBs();
         }

@@ -5,9 +5,7 @@ import org.controlsfx.control.CheckComboBox;
 
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.IdentityHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.TreeSet;
 
 public class Category {
@@ -159,21 +157,29 @@ public class Category {
         ccbFilter.add(ccb);
     }
 
+    /**
+     * Fylder alle boksene forfra med kategoriens symboler (og navn) - og bevarer fluebenene.
+     * Før ryddede den dem, så tilføjede man et nyt symbol til fx Farver midt i en Ny drøm,
+     * forsvandt de farver man allerede havde krydset af; og filtret i Analyse blev nulstillet.
+     * Et symbol der er fjernet fra kategorien får ikke sit flueben tilbage: check() på et
+     * element der ikke står i boksen gør ingenting. Skal fluebenene væk, er det resetDreamCCBs.
+     */
     public void updateAllCCBs() {
         for (CheckComboBox<String> combo : ccbDream) {
-            combo.setTitle(this.getName());
-            combo.getCheckModel().clearChecks();
-            combo.getItems().clear();
-            combo.getItems().addAll(getSymbolsForDisplay());
-            combo.setShowCheckedCount(true);
+            genfyld(combo);
         }
         for (CheckComboBox<String> combo : ccbFilter) {
-            combo.setTitle(this.getName());
-            combo.getCheckModel().clearChecks();
-            combo.getItems().clear();
-            combo.getItems().addAll(getSymbolsForDisplay());
-            combo.setShowCheckedCount(true);
+            genfyld(combo);
         }
+    }
+
+    private void genfyld(CheckComboBox<String> combo) {
+        List<String> valgte = new ArrayList<>(combo.getCheckModel().getCheckedItems());
+        combo.setTitle(this.getName());
+        combo.getCheckModel().clearChecks();
+        combo.getItems().setAll(getSymbolsForDisplay());
+        combo.setShowCheckedCount(true);
+        valgte.forEach(combo.getCheckModel()::check);
     }
 
     public void resetDreamCCBs() {
@@ -198,23 +204,14 @@ public class Category {
     }
 
     /**
-     * Tilføjer symboler uden at fluebenene i boksene går tabt. updateAllCCBs tømmer og fylder
-     * hver boks forfra, og det ville her slette det brugeren allerede havde krydset af i Ny drøm
-     * - og valget i filtret - bare fordi symbolgenkendelsen oprettede et nyt navn.
+     * Tilføjer symboler og opdaterer boksene. Fluebenene bevares nu af updateAllCCBs selv;
+     * metoden blev lavet til symbolgenkendelsen, før det var tilfældet.
      */
     public void addSymbolsBevarFlueben(Collection<String> nye) {
-        Map<CheckComboBox<String>, List<String>> flueben = new IdentityHashMap<>();
-        for (CheckComboBox<String> combo : ccbDream) {
-            flueben.put(combo, new ArrayList<>(combo.getCheckModel().getCheckedItems()));
-        }
-        for (CheckComboBox<String> combo : ccbFilter) {
-            flueben.put(combo, new ArrayList<>(combo.getCheckModel().getCheckedItems()));
-        }
         for (String symbol : nye) {
             addSymbol(symbol);
         }
         updateAllCCBs();
-        flueben.forEach((combo, valgte) -> valgte.forEach(combo.getCheckModel()::check));
     }
 
     public CategoryDTO getccbDreamSelections() {
